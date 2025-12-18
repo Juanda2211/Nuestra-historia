@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:ital,wght@0,400;1,600&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-amor: #bc6c74; /* Rosa viejo */
+            --color-texto: #4a4a4a;
+            --color-cinta: rgba(255, 255, 255, 0.6);
+            --fuente-titulo: 'Dancing Script', cursive;
+            --fuente-serif: 'Playfair Display', serif;
+            --fuente-cuerpo: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background-color: #fdfbf7;
+            background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+            font-family: var(--fuente-cuerpo);
+            margin: 0;
+            color: var(--color-texto);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- EFECTO LLUVIA DE CORAZONES --- */
+        .heart-rain {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+
+        .heart {
+            position: absolute; top: -10vh; color: #eebbbf; opacity: 0; animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; } 90% { opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- HEADER CON VIDEO DE FONDO --- */
+        header {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            overflow: hidden; /* Para recortar el video si sobra */
+        }
+
+        /* Estilo del video */
+        #video-background {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; /* Hace que el video cubra todo el área sin deformarse */
+            z-index: -2; /* Lo manda al fondo de todo */
+        }
+
+        /* Capa oscura para que el texto se lea bien sobre el video */
+        header::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); /* Ajusta el 0.4 si quieres más o menos oscuro */
+            z-index: -1;
+        }
+        
+        /* Borde decorativo inferior */
+        header::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50px;
+            background: linear-gradient(to top, #fdfbf7, transparent); z-index: 0;
+        }
+
+        header h1 { font-family: var(--fuente-titulo); font-size: 5rem; margin: 0; font-weight: 600; text-shadow: 2px 2px 10px rgba(0,0,0,0.3); position: relative; z-index: 1; }
+        header p { font-family: var(--fuente-serif); font-size: 1.3rem; font-style: italic; margin-bottom: 30px; text-shadow: 1px 1px 5px rgba(0,0,0,0.3); position: relative; z-index: 1; }
+
+        .contador-titulo {
+            font-family: var(--fuente-cuerpo); font-size: 1rem; letter-spacing: 2px;
+            text-transform: uppercase; margin-bottom: 15px; font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); position: relative; z-index: 1;
+        }
+
+        #contador {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;
+            background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(8px);
+            padding: 20px 30px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            position: relative; z-index: 1;
+        }
+
+        .tiempo-bloque { display: flex; flex-direction: column; align-items: center; min-width: 65px; }
+        .tiempo-valor { font-family: var(--fuente-serif); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+        .tiempo-etiqueta { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; opacity: 0.9; }
+
+        /* --- TIMELINE --- */
+        .timeline { position: relative; max-width: 900px; margin: 80px auto; padding: 40px 20px; }
+        .timeline::after {
+            content: ''; position: absolute; width: 2px;
+            background-image: linear-gradient(to bottom, #d4b4b8 50%, transparent 50%);
+            background-size: 2px 20px; top: 0; bottom: 0; left: 50%; margin-left: -1px;
+        }
+
+        .momento {
+            padding: 20px 50px; position: relative; width: 50%;
+            box-sizing: border-box; opacity: 0; transform: translateY(30px);
+            transition: all 1s ease-out; min-height: 350px; display: flex; align-items: center;
+        }
+
+        .momento.visible { opacity: 1; transform: translateY(0); }
+        .left { left: 0; text-align: right; justify-content: flex-end; }
+        .right { left: 50%; text-align: left; justify-content: flex-start; }
+
+        .content { 
+            background: white; padding: 25px 25px 35px 25px;
+            box-shadow: 1px 1px 10px rgba(0,0,0,0.05), 5px 5px 0 rgba(230, 230, 230, 0.5);
+            position: relative; z-index: 2; width: 100%;
+            border: 1px solid #f0f0f0; transform: rotate(-1deg);
+        }
+        .right .content { transform: rotate(1deg); }
+
+        .content::before {
+            content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+            width: 100px; height: 30px; background-color: var(--color-cinta);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); backdrop-filter: blur(2px); opacity: 0.8; z-index: 10;
+        }
+
+        .content h2 { 
+            font-family: var(--fuente-serif); font-size: 1.8rem; color: var(--color-amor); 
+            margin-bottom: 20px; margin-top: 10px; border-bottom: 2px solid #f9f0f1; padding-bottom: 10px; display: inline-block;
+        }
+        
+        .content img { 
+            width: 100%; border: 8px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px; transform: rotate(0deg); transition: transform 0.3s;
+        }
+        .content:hover img { transform: scale(1.02); }
+
+        .poema { display: block; margin-top: 20px; font-family: var(--fuente-titulo); font-size: 1.4rem; color: #666; line-height: 1.4; }
+        .autor { display: block; margin-top: 5px; font-size: 0.75rem; color: var(--color-amor); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-family: var(--fuente-cuerpo); }
+        .cita-religiosa { display: block; margin-top: 20px; font-size: 0.85rem; color: #999; border-top: 1px dashed #ddd; padding-top: 10px; font-style: italic; }
+
+        .fecha { position: absolute; top: 50%; transform: translateY(-50%); width: 200px; text-align: center; }
+        .fecha h3 { font-family: var(--fuente-serif); font-size: 2.2rem; color: #d4b4b8; margin: 0; font-style: italic; font-weight: 700; }
+        .fecha span { display: block; font-size: 0.75rem; letter-spacing: 2px; color: #888; text-transform: uppercase; font-weight: 600; }
+        
+        .left .fecha { right: -280px; text-align: left; }
+        .right .fecha { left: -280px; text-align: right; }
+        .fecha::before { content: ''; position: absolute; top: 50%; width: 60px; height: 1px; background: #d4b4b8; }
+        .left .fecha::before { left: -80px; }
+        .right .fecha::before { right: -80px; }
+
+        .momento::after {
+            content: '❤'; position: absolute; font-size: 1.2rem; color: var(--color-amor);
+            right: -10px; top: 50%; transform: translateY(-50%); background: #fdfbf7; padding: 5px 0; z-index: 10;
+        }
+        .right::after { left: -10px; right: auto; }
+
+        footer { padding: 100px 20px; text-align: center; border-top: 1px solid rgba(0,0,0,0.05); }
+        footer h2 { font-family: var(--fuente-titulo); font-size: 3.5rem; color: var(--color-amor); margin-bottom: 10px; }
+
+        @media screen and (max-width: 768px) {
+            header h1 { font-size: 3.5rem; }
+            .timeline::after { left: 20px; }
+            .momento { width: 100%; padding-left: 50px; padding-right: 10px; margin-bottom: 40px; flex-direction: column; align-items: flex-start; }
+            .momento::after { left: 10px; }
+            .right { left: 0%; }
+            .left { text-align: left; }
+            .content { transform: rotate(0deg) !important; }
+            .fecha { position: relative; top: auto; transform: none; width: 100%; text-align: left; right: auto !important; left: auto !important; margin-bottom: 10px; }
+            .fecha::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="heart-rain" id="heart-rain"></div>
+
+<header>
+    <video autoplay muted loop playsinline id="video-background">
+        <source src="video_header.mp4" type="video/mp4">
+    </video>
+
+    <h1>Nuestra Historia</h1>
+    <p>"Ponme como un sello sobre tu corazón..." (Cantar 8:6)</p>
+    
+    <div class="contador-titulo">Haces mis días más hermosos desde hace:</div>
+    
+    <div id="contador">
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="anios">0</span>
+            <span class="tiempo-etiqueta">Años</span>
+        </div>
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="meses">0</span>
+            <span class="tiempo-etiqueta">Meses</span>
+        </div>
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="dias">0</span>
+            <span class="tiempo-etiqueta">Días</span>
+        </div>
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="horas">0</span>
+            <span class="tiempo-etiqueta">Horas</span>
+        </div>
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="minutos">0</span>
+            <span class="tiempo-etiqueta">Min</span>
+        </div>
+        <div class="tiempo-bloque">
+            <span class="tiempo-valor" id="segundos">0</span>
+            <span class="tiempo-etiqueta">Seg</span>
+        </div>
+    </div>
+</header>
+
+<div class="timeline">
+
+    <div class="momento left">
+        <div class="fecha">
+            <h3>27 MAY</h3>
+            <span>2024</span>
+        </div>
+        <div class="content">
+            <h2>El inicio</h2>
+            <img src="foto1.jpg" alt="Foto 1">
+            <span class="poema">"Estar contigo o no estar contigo es la medida de mi tiempo."</span>
+            <span class="autor">— Jorge Luis Borges</span>
+            <span class="cita-religiosa">"En el amor no hay temor, sino que el perfecto amor echa fuera el temor." — 1 Juan 4:18</span>
+        </div>
+    </div>
+
+    <div class="momento right">
+        <div class="fecha">
+            <h3>14 AGO</h3>
+            <span>2024</span>
+        </div>
+        <div class="content">
+            <h2>Nuestra primera cita</h2>
+            <img src="foto2.jpg" alt="Foto 2">
+            <span class="poema">"Andábamos sin buscarnos pero sabiendo que andábamos para encontrarnos."</span>
+            <span class="autor">— Julio Cortázar (Rayuela)</span>
+            <span class="cita-religiosa">"Donde está tu tesoro, allí estará también tu corazón." — Mateo 6, 21</span>
+        </div>
+    </div>
+
+    <div class="momento left">
+        <div class="fecha">
+            <h3>28 NOV</h3>
+            <span>2024</span>
+        </div>
+        <div class="content">
+            <h2>Caminando juntos</h2>
+            <img src="foto3.jpg" alt="Foto 3">
+            <span class="poema">"He desplegado mi orfandad sobre la mesa, como un mapa. Dibujé el itinerario de mi lugar al tuyo."</span>
+            <span class="autor">— Alejandra Pizarnik</span>
+            <span class="cita-religiosa">"Donde no hay amor, pon amor y sacarás amor." — San Juan de la Cruz</span>
+        </div>
+    </div>
+
+    <div class="momento right">
+        <div class="fecha">
+            <h3>14 DIC</h3>
+            <span>8:17 PM | EL SÍ</span>
+        </div>
+        <div class="content">
+            <h2>El sí más hermoso</h2>
+            <img src="foto4.jpg" alt="Foto 4">
+            <span class="poema">"Te ofrezco ese núcleo de mí mismo que he salvado... el centro de mi corazón que no trata con palabras, no trafica con sueños y no ha sido tocado por el tiempo."</span>
+            <span class="autor">— Jorge Luis Borges</span>
+            <span class="cita-religiosa">"Lo que Dios ha unido, que no lo separe el hombre." — Mateo 19, 6</span>
+        </div>
+    </div>
+
+    <div class="momento left">
+        <div class="fecha">
+            <h3>21 DIC</h3>
+            <span>2024</span>
+        </div>
+        <div class="content">
+            <h2>Nuestra primera Navidad</h2>
+            <img src="foto5.jpg" alt="Foto 5">
+            <span class="poema">"Como si se pudiese elegir en el amor, como si no fuera un rayo que te parte los huesos."</span>
+            <span class="autor">— Julio Cortázar</span>
+            <span class="cita-religiosa">"Sobre todo, revístanse de amor, que es el lazo de la perfección." — Colosenses 3, 14</span>
+        </div>
+    </div>
+
+    <div class="momento right">
+        <div class="fecha">
+            <h3>11 ENE</h3>
+            <span>2025</span>
+        </div>
+        <div class="content">
+            <h2>Nuestro primer viaje</h2>
+            <img src="foto6.jpg" alt="Foto 6">
+            <span class="poema">"Por tu amor me duele el aire, el corazón y el sombrero."</span>
+            <span class="autor">— Federico García Lorca</span>
+            <span class="cita-religiosa">"Encontré al amor de mi alma; lo abracé y no lo soltaré." — Cantar de los Cantares 3:4</span>
+        </div>
+    </div>
+
+    <div class="momento left">
+        <div class="fecha">
+            <h3>DÍA A DÍA</h3>
+            <span>CRECIENDO JUNTOS</span>
+        </div>
+        <div class="content">
+            <h2>Amándote cada día más</h2>
+            <img src="foto7.jpg" alt="Foto 7">
+            <span class="poema">"Me basta mirarte para saber que con vos me voy a empapar el alma."</span>
+            <span class="autor">— Julio Cortázar</span>
+            <span class="cita-religiosa">"El amor todo lo excusa, todo lo cree, todo lo espera, todo lo soporta." — 1 Corintios 13:7</span>
+        </div>
+    </div>
+
+    <div class="momento right">
+        <div class="fecha">
+            <h3>SIEMPRE</h3>
+            <span>ALEGRÍA</span>
+        </div>
+        <div class="content">
+            <h2>Nuestras bobadas</h2>
+            <img src="foto8.jpg" alt="Foto 8">
+            <span class="poema">"En la bandera de la libertad bordé el amor más grande de mi vida."</span>
+            <span class="autor">— Federico García Lorca</span>
+            <span class="cita-religiosa">"La alegría es el fruto de un corazón que arde de amor." — Santa Teresa de Calcuta</span>
+        </div>
+    </div>
+
+    <div class="momento left">
+        <div class="fecha">
+            <h3>HOY</h3>
+            <span>CONSTRUYENDO</span>
+        </div>
+        <div class="content">
+            <h2>Construyendo el sueño</h2>
+            <img src="foto9.jpg" alt="Foto 9">
+            <span class="poema">"Cabe la dicha en el amor, cabe la dicha."</span>
+            <span class="autor">— Jorge Luis Borges</span>
+            <span class="cita-religiosa">"Si el Señor no construye la casa, en vano se cansan los albañiles." — Salmo 127</span>
+        </div>
+    </div>
+
+    <div class="momento right">
+        <div class="fecha">
+            <h3>∞</h3>
+            <span>FUTURO</span>
+        </div>
+        <div class="content">
+            <h2>Y todo lo que falta...</h2>
+            <img src="foto10.jpg" alt="Foto 10">
+            <span class="poema">"Total parcial: te quiero. Total general: te amo."</span>
+            <span class="autor">— Mario Benedetti / Cortázar (Tregua)</span>
+            <span class="cita-religiosa">"Mi amado es mío, y yo soy suya." — Cantar de los Cantares 2:16</span>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <h2>Te amo siempre, mi bolita chiquita</h2>
+</footer>
+
+<script>
+    // --- 1. SCRIPT DE ANIMACIÓN SCROLL ---
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.momento').forEach(m => observer.observe(m));
+
+    // --- 2. SCRIPT DE LLUVIA DE CORAZONES ---
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart'); heart.innerText = '❤';
+        heart.style.left = Math.random() * 100 + 'vw';
+        const size = Math.random() * 20 + 10 + 'px';
+        heart.style.fontSize = size;
+        heart.style.animationDuration = Math.random() * 4 + 4 + 's';
+        document.getElementById('heart-rain').appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 8000);
+    }
+    setInterval(createHeart, 300);
+
+    // --- 3. SCRIPT DEL CONTADOR EN TIEMPO REAL ---
+    function actualizarContador() {
+        // Fecha de inicio: 14 Dic 2024, 8:17 PM
+        const fechaInicio = new Date("December 14, 2024 20:17:00");
+        const ahora = new Date();
+        
+        let anios = ahora.getFullYear() - fechaInicio.getFullYear();
+        let meses = ahora.getMonth() - fechaInicio.getMonth();
+        let dias = ahora.getDate() - fechaInicio.getDate();
+        
+        if (meses < 0 || (meses === 0 && dias < 0)) { anios--; meses += 12; }
+        if (dias < 0) {
+            const mesAnterior = new Date(ahora.getFullYear(), ahora.getMonth(), 0);
+            dias += mesAnterior.getDate(); meses--;
+        }
+
+        const horas = ahora.getHours() - fechaInicio.getHours();
+        const minutos = ahora.getMinutes() - fechaInicio.getMinutes();
+        const segundos = ahora.getSeconds() - fechaInicio.getSeconds();
+
+        let h = horas, m = minutos, s = segundos;
+        if (s < 0) { s += 60; m--; }
+        if (m < 0) { m += 60; h--; }
+        if (h < 0) { h += 24; dias--; }
+
+        document.getElementById('anios').innerText = anios;
+        document.getElementById('meses').innerText = meses;
+        document.getElementById('dias').innerText = dias;
+        document.getElementById('horas').innerText = h;
+        document.getElementById('minutos').innerText = m;
+        document.getElementById('segundos').innerText = s;
+    }
+
+    setInterval(actualizarContador, 1000);
+    actualizarContador(); 
+</script>
+
+</body>
+</html>
